@@ -10,7 +10,7 @@ A portable copy of my Claude Code **personal dev team**, so it works the same on
 |---|---|
 | `agents/` | `personal-advisor`, `-architect`, `-designer`, `-developer`, `-qa`, `-reviewer`, `-tester`, plus `security-secret-scanner` (reviews outgoing commits when the push guard blocks) |
 | `skills/` | Team skills `personal-dev-team`, `personal-review-method`, `personal-security-audit`, `correct` (moves a repeated agent mistake into a hook or check), `interrogate` (adversarial review where only proven findings survive), `docs-hygiene` (audits and condenses a project's docs, then adds a layout test so they stay small), plus the role skills the agents load: `brainstorming`, `ui-ux-pro-max` |
-| `hooks/` | `agent-memory-only` (keeps read-only agents out of project files), `commit-ask-guard` (asks before any commit, shows the message and files), `run-python.sh` (finds Python 3 on any OS), `gitnexus-reindex.sh` (reindexes a repo without leaving a `.gitignore` change), `secret-scan/` (blocks `git push`, `gh repo create --push`, `gh pr create` and repo-writing `gh api` calls until the outgoing commits are scanned for secrets and personal information and approved by `security-secret-scanner`; see [Personal information check](#personal-information-check)) |
+| `hooks/` | `agent-memory-only` (keeps read-only agents out of project files), `commit-ask-guard` (asks before any commit, shows the message and files), `run-python.sh` (finds Python 3 on any OS), `gitnexus-reindex.sh` (reindexes a repo without leaving a `.gitignore` change), `secret-scan/` (blocks `git push`, `gh repo create --push`, `gh pr create` and repo-writing `gh api` calls until the outgoing commits are scanned for secrets and personal information and approved by `security-secret-scanner`; see [Personal information check](#personal-information-check)), `secret-guard/` (Rust source of an optional fast PreToolUse guard that blocks reading secret files and commands that dump secrets; `install.sh` does not build or register it, see [Optional: secret-guard](#optional-secret-guard)) |
 | `bin/` | `worktree-fingerprint.sh` (proves a read-only agent changed nothing) |
 | `Preferences.md` | Global rules the agents refer to (`Preferences.md > Git`, `> Safety`) |
 
@@ -153,6 +153,24 @@ If the answer is yes:
 - Register it as `{"type": "command", "command": "bash \"$HOME/.claude/statusline.sh\""}` under `statusLine`. Then test it by piping a sample JSON into the script before telling the user to restart.
 
 Why it helps with this team: a PM run with many dispatches fills the context quickly, and reviewer, QA and advisor rounds use quota. Seeing both lets you start a fresh session or hold a big run before you hit a limit.
+
+## Optional: secret-guard
+
+`hooks/secret-guard/` is the Rust source of a PreToolUse guard (one binary for two matchers):
+
+- `Read|Edit|Write`: blocks a secret file path (`.env`, `.env.local` and the other env variants, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `credentials*.json`, `google-services.json`, `GoogleService-Info.plist`, `encryption_key.json`, `/secrets/`, `.git/config|hooks|refs|objects`). The templates `.env.example`, `.env.schema`, `.env.template` and `.env.sample` stay allowed.
+- `Bash`: blocks a command that reads one of those files with `cat`, `less`, `head`, `tail` and the like, or dumps the environment (`env`, `printenv`, `export NAME=value`).
+
+It prints `{"decision":"block","reason":...}` on a match. On bad input it prints nothing (fails open). It starts in about 5 ms, where the same check as an inline `python3 -c` takes 35-40 ms on every tool call.
+
+`install.sh` does not build or register it, because the binary is per OS and needs the Rust toolchain. An AI agent setting up a machine should **ask the user once** whether they want it, and on a yes:
+
+1. Install Rust with rustup (<https://rustup.rs>), then run `cargo build --release` in `~/.claude/hooks/secret-guard/`.
+2. Copy `target/release/secret-guard` (`secret-guard.exe` on Windows) to `~/.claude/hooks/bin/`.
+3. Add two PreToolUse entries to `~/.claude/settings.json`, with matchers `Read|Edit|Write` and `Bash`. Both entries run `"$HOME/.claude/hooks/bin/secret-guard"` (add `.exe` on Windows).
+4. Test before telling the user to restart:
+   - `printf '{"tool_name":"Bash","tool_input":{"command":"cat .env"}}' | ~/.claude/hooks/bin/secret-guard` must print a block.
+   - The same check with `ls` must print nothing.
 
 ## rtk and GitNexus
 

@@ -26,6 +26,20 @@ Hook decisions:
   - clean and approved                -> allow
   - command contains SECRET_SCAN_ACK=1 -> ask (the user approves in the prompt)
 """
+import sys
+
+if sys.version_info < (3, 8):
+    sys.exit(127)  # run-python.sh no longer probes the version on macOS / Linux
+
+# Fast path (hook mode only): hook_main() ignores a command with neither "push" nor "gh", so decide
+# that from the raw input before importing anything else. "\\u": a JSON escape could hide the letters.
+if len(sys.argv) == 1:
+    _raw_input = sys.stdin.read()
+    if "push" not in _raw_input and "gh" not in _raw_input and "\\u" not in _raw_input:
+        sys.exit(0)
+    import io
+    sys.stdin = io.StringIO(_raw_input)  # hook_main() reads the input again with json.load
+
 import argparse
 import getpass
 import hashlib

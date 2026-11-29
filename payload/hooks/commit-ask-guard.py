@@ -15,12 +15,25 @@ git -c k=v, cd <dir> earlier in the same command, and bash|sh|zsh -c "<script>".
 Output: a permissionDecision "ask" JSON, or nothing (no opinion; other hooks and rules decide).
 Fails toward asking: if the command cannot be parsed but mentions git and a commit verb, ask.
 """
+import sys
+
+if sys.version_info < (3, 8):
+    sys.exit(127)  # run-python.sh no longer probes the version on macOS / Linux
+
+# Fast path: most Bash calls are not git at all. Decide that from the raw input before importing
+# anything else. "\\u" keeps it safe: a JSON escape could spell "git" without the plain letters.
+_raw_input = sys.stdin.read()
+if "git" not in _raw_input and "\\u" not in _raw_input:
+    sys.exit(0)
+
+import io
 import json
 import os
 import re
 import shlex
 import subprocess
-import sys
+
+sys.stdin = io.StringIO(_raw_input)  # main() reads the input again with json.load
 
 COMMIT_SUBCOMMANDS = {"commit", "merge", "cherry-pick", "revert"}
 NON_COMMITTING_FLAGS = {

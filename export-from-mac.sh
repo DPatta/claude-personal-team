@@ -26,6 +26,10 @@ done
 for name in "${hooks[@]}"; do cp "$source_directory/hooks/$name" "$payload/hooks/"; done
 mkdir -p "$payload/hooks/secret-scan"
 cp "$source_directory/hooks/secret-scan/pre_push_guard.py" "$source_directory/hooks/secret-scan/pre-push-guard.sh" "$source_directory/hooks/secret-scan/private-terms.example.txt" "$payload/hooks/secret-scan/"
+# Source of the Rust secret-guard hook (the built binary is per OS, so only the source ships).
+mkdir -p "$payload/hooks/secret-guard/src"
+cp "$source_directory/hooks/secret-guard/Cargo.toml" "$source_directory/hooks/secret-guard/Cargo.lock" "$source_directory/hooks/secret-guard/.gitignore" "$payload/hooks/secret-guard/"
+cp "$source_directory/hooks/secret-guard/src/main.rs" "$payload/hooks/secret-guard/src/"
 for name in "${binaries[@]}"; do cp "$source_directory/bin/$name" "$payload/bin/"; done
 cp "$source_directory/Preferences.md" "$payload/"
 
