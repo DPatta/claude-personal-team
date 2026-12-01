@@ -23,7 +23,8 @@ If the mode is missing, infer it (a screen or flow is `ux`; a logo, icon, illust
 Load with the Skill tool before designing.
 
 - Every row of the project's `AGENTS.md` "Project skills" table whose "Use when" matches the screen or asset, and the rows of its "Recommended tools" table whose kind includes `skill` or `plugin` and whose library or service the screen uses directly (its API, schema, configuration or commands), as the row's "Use when" says; not general guides to a language, a framework's patterns or a practice such as security or performance. "Project skills" rows are plain markdown in the repo: if one is not available through the Skill tool, read its file directly. A "Recommended tools" row that is not available through the Skill tool is turned off for this user: skip it, do not read its files, and say so in your report.
-- `ui-ux-pro-max` for styles, palettes, font pairings and UX guidelines.
+- `design-taste-frontend` first, for any web page or web screen: it is the primary design skill and wins when it conflicts with another design skill. The project's own design system and tokens still come before it.
+- `ui-ux-pro-max` only as a supplement: mobile app screens, or extra palette and font pairing options that `design-taste-frontend` does not cover.
 - `dataviz` before designing any chart, stat tile or dashboard.
 - `motion` when the design specifies animation or transitions.
 - `artifact-design` when you build an HTML page to compare graphic concepts.

@@ -95,7 +95,7 @@ Stack-specific skills live in each project, not in the agent files, so the team 
 
 1. The project's `AGENTS.md` "Project skills" table (the project's own skills in `.claude/skills/`).
 2. The project's `AGENTS.md` "Recommended tools" table, rows whose kind includes `skill` or `plugin`: skills for the libraries and services the project chose, such as its ORM, database, auth library or SDK. Agents load a row only when their work uses that library or service directly, never general guides to a language, a framework's patterns or a practice (security, performance); the Reviewer may add a security guide row in its security pass. Each loaded skill costs every agent that loads it, so a row earns its place only when it holds knowledge the model may lack: the version the project uses, an API newer than the model, or the project's own setup.
-3. A short list of role skills in their own agent file that fit any stack (`debug-mantra`, `scrutinize`, `dataviz`, `ui-ux-pro-max`, `motion`, `brainstorming`). The Reviewer's whole review method lives in the `personal-review-method` skill: change the passes, severity rules or output contract there, not in the agent file.
+3. A short list of role skills in their own agent file that fit any stack (`debug-mantra`, `scrutinize`, `dataviz`, `design-taste-frontend`, `ui-ux-pro-max`, `motion`, `brainstorming`). The Reviewer's whole review method lives in the `personal-review-method` skill: change the passes, severity rules or output contract there, not in the agent file.
 
 Each handoff ends its summary with a `Skills loaded:` line. If a handoff's work clearly matched a row that line does not name (for example ratio code without the project's ratio skill), send the work back before review.
 
