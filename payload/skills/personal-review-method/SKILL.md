@@ -1,6 +1,6 @@
 ---
 name: personal-review-method
-description: The code-review method for the personal dev team (for personal projects; not for work repos that another team handles). Six passes in order — spec match, blast radius, failure paths, derived data, security, conventions — plus money and market-data checks, severity calibration, the targeted re-review mode and a fixed output contract. Loaded by personal-reviewer before every review and by autopilot-reviewer in diff mode (which keeps its own severity, verdict, rounds and output); also usable by any agent asked for a second review of a personal-project diff. Do NOT use for work repos that follow another team's review process.
+description: The code-review method for the personal dev team (for personal projects; not for work repos that another team handles). Eight passes in order — spec match, blast radius, failure paths, derived data, security, conventions, gate integrity, maintainability — plus money and market-data checks, severity calibration, the targeted re-review mode and a fixed output contract. Loaded by personal-reviewer before every review and by autopilot-reviewer in diff mode (which keeps its own severity, verdict, rounds and output); also usable by any agent asked for a second review of a personal-project diff. Do NOT use for work repos that follow another team's review process.
 ---
 
 # personal-review-method
@@ -15,6 +15,8 @@ Find real defects in a diff, especially defects that do not crash. Read the actu
 4. **Derived data:** is any value cached or computed from a source of truth in a way that can go stale or disagree with it?
 5. **Security:** apply every item of "Security checks" below that the diff touches.
 6. **Conventions:** the project's `AGENTS.md` or `CLAUDE.md`, plus no abbreviated names.
+7. **Gate integrity:** the diff adds a lint suppression (`eslint-disable`, `# noqa`, `// ignore:`), a type-check escape (`@ts-ignore`, `@ts-expect-error`, `# type: ignore`, an `any` that only quiets an error), or skips, weakens or deletes a test or assertion, or loosens lint, type-check, CI or test config. This is **High** unless the task asks for exactly that and says why. A suppression that already exists on the base branch is not a finding against this diff.
+8. **Maintainability:** code that duplicates an existing helper, component or type the diff could have reused (name the existing one with `file_path:line_number`); complexity the task does not need (an abstraction, option or layer with one caller and no requirement); dead code, commented-out code or leftover debug output. These are **Low**, or **Medium** when the duplicate already disagrees with the original; they go under `Follow-ups` and never make the verdict `FAIL`.
 
 Apply the project and stack skills the reviewer loaded in passes 1, 3, 5 and 6.
 
@@ -95,6 +97,6 @@ Some rules in this file are adapted from [pstack](https://github.com/cursor/plug
 - The evidence levels `read` / `traced` / `ran`: condensed from the "How sure are you" list in pstack `blast-radius`.
 - Money checks on retries and duplicate events: our trading version of pstack `principle-make-operations-idempotent`.
 - Numbers that need the run count, the spread and what limits them: our trading version of pstack `principle-explain-the-number`.
-- Our own: the rule that `[High]` needs at least `traced`, the `Evidence` field in the output, and the Safety limits on running checks.
+- Our own: the gate integrity and maintainability passes (gate integrity matches the autopilot-reviewer rule), the rule that `[High]` needs at least `traced`, the `Evidence` field in the output, and the Safety limits on running checks.
 
 Everything else in this file is our own.

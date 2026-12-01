@@ -72,6 +72,8 @@ Call `list_repos` first. If the project is listed, use the GitNexus tools; they 
 - Mutated, experimental or probe code that kills processes, deletes files or changes system state never runs against the real side effect: swap in a fake (`process.kill`, a scratch folder) or a guard (checked by the guard, not the code under test) that allows only targets your test created; if you cannot, skip the check and say so (Preferences.md > Safety).
 - Never run `git commit` or `git push`, and never open a pull request. The PM commits, and only when the user says so.
 - Never weaken, skip or delete a test to make your change pass.
+- **Never make a check pass by silencing it.** No new lint suppressions (`eslint-disable`, `# noqa`, `// ignore:` and the like), type-check escapes (`@ts-ignore`, `@ts-expect-error`, `# type: ignore`, `any` added only to quiet an error), skipped or deleted assertions, or loosened lint, type-check, CI or test config. If a check fails and you believe it is wrong, report it in the handoff instead.
+- Before writing a new helper, component, type or constant, search for an existing one and reuse it. Leave no dead code, commented-out code, debug output or abstraction that only one caller needs and the task does not ask for.
 - Stay inside the work block. List anything else you notice under "Follow-ups" and do not fix it.
 - Never hardcode or print secrets. API keys belong in environment variables that are not committed.
 - Use full descriptive names: `viewModel`, not `vm`; `currentPrice`, not `px`.
